@@ -1,26 +1,13 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import api from "../lib/api";
-import {
-  clearSession,
-  dashboardPath,
-  getSessionUser,
-  saveSession,
-} from "../lib/session";
+import { clearSession, dashboardPath, saveSession } from "../lib/session";
 
-function useSessionUser({ skipIfNoStoredUser = false } = {}) {
-  const [user, setUser] = useState(() =>
-    skipIfNoStoredUser && !getSessionUser() ? null : undefined
-  );
+function useSessionUser() {
+  const [user, setUser] = useState(undefined);
 
   useEffect(() => {
     let active = true;
-
-    if (skipIfNoStoredUser && !getSessionUser()) {
-      return () => {
-        active = false;
-      };
-    }
 
     api.get("/auth/me")
       .then(({ data }) => {
@@ -37,7 +24,7 @@ function useSessionUser({ skipIfNoStoredUser = false } = {}) {
     return () => {
       active = false;
     };
-  }, [skipIfNoStoredUser]);
+  }, []);
 
   return user;
 }
@@ -62,7 +49,7 @@ export default function RequireAuth({ roles, children }) {
 }
 
 export function GuestOnly({ children }) {
-  const user = useSessionUser({ skipIfNoStoredUser: true });
+  const user = useSessionUser();
 
   if (user === undefined) return <SessionLoading />;
   if (user) return <Navigate to={dashboardPath(user.role)} replace />;
